@@ -46,7 +46,6 @@ export default function CreateMultiple() {
   const router = useRouter()
 
   const [items, setItems] = useState<TransactionItem[]>([
-    createEmptyItem(),
     createEmptyItem()
   ])
   const [isSubmitting, setIsSubmitting] = useState(false)
@@ -112,8 +111,13 @@ export default function CreateMultiple() {
   const handleAddItem = () => {
     const lastItem = items[items.length - 1]
     const newItem = createEmptyItem()
-    if (lastItem && lastItem.date) {
-      newItem.date = lastItem.date
+    if (lastItem) {
+      if (lastItem.date) {
+        newItem.date = lastItem.date
+      }
+      if (lastItem.description) {
+        newItem.description = lastItem.description
+      }
     }
     setItems((prev) => [...prev, newItem])
   }
