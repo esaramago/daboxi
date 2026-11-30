@@ -8,12 +8,11 @@ import TransactionForm from '@/components/TransactionForm'
 import CreateMultiple from '@/components/_pages/transactions/create/CreateMultiple'
 import type { Transactions } from '@/types/pocketbase'
 
-import dynamic from 'next/dynamic'
-const WaButton = dynamic(() => import('@awesome.me/webawesome/dist/react/button/index.js'), { ssr: false })
-const WaTextarea = dynamic(() => import('@awesome.me/webawesome/dist/react/textarea/index.js'), { ssr: false })
-const WaTabGroup = dynamic(() => import('@awesome.me/webawesome/dist/react/tab-group/index.js'), { ssr: false })
-const WaTabPanel = dynamic(() => import('@awesome.me/webawesome/dist/react/tab-panel/index.js'), { ssr: false })
-const WaTab = dynamic(() => import('@awesome.me/webawesome/dist/react/tab/index.js'), { ssr: false })
+import WaButton from '@awesome.me/webawesome/dist/react/button/index.js'
+import WaTextarea from '@awesome.me/webawesome/dist/react/textarea/index.js'
+import WaTabGroup from '@awesome.me/webawesome/dist/react/tab-group/index.js'
+import WaTabPanel from '@awesome.me/webawesome/dist/react/tab-panel/index.js'
+import WaTab from '@awesome.me/webawesome/dist/react/tab/index.js'
 
 export default function CreateTransactionTabs() {
   const router = useRouter()
