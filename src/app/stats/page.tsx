@@ -8,7 +8,8 @@ import Loading from '@/components/Loading'
 import CategoryResume from '@/components/CategoryResume'
 import fetchTransactionsByMonth from '@/api/fetchTransactionsByMonth'
 import fetchCategories from '@/api/fetchCategories'
-import type { Transactions, Categories } from '@/types/pocketbase'
+import fetchSubCategories from '@/api/fetchSubCategories'
+import type { Transactions, Categories, SubCategories } from '@/types/pocketbase'
 import dynamic from 'next/dynamic'
 import exportStats from '@/utils/exportStats'
 import Papa from 'papaparse'
@@ -88,6 +89,22 @@ function StatsContent() {
   }, [])
   //#endregion Categories
 
+  //#region SubCategories
+  const [subCategories, setSubCategories] = useState<SubCategories[]>()
+  useEffect(() => {
+    const getSubCategories = async () => {
+      const { data, error } = await fetchSubCategories()
+      if (error) {
+        console.error(error)
+        return null
+      }
+      setSubCategories(data)
+    }
+
+    getSubCategories()
+  }, [])
+  //#endregion SubCategories
+
   //#region Trasactions
   const [transactions, setTransactions] = useState<Transactions[]>()
 
@@ -133,19 +150,17 @@ function StatsContent() {
   }
 
   const handleExportCategoriesCSV = () => {
-    if (!transactions || !categories) return
+    if (!transactions || !categories || !subCategories) return
 
     const headers = ['Tipo', 'Categoria', 'Sub-categoria', 'Total']
     const categoryIds = categories.map((category: Categories) => category.code)
-    const groups = Object.groupBy(
-      transactions.filter((trans: Transactions) => categoryIds.includes(trans.subCategory?.category?.code)),
-      (trans: Transactions) => trans.subCategory.id
-    )
-    const data = Object.values(groups)
-      .sort((a, b) => categoryIds.indexOf(a[0].subCategory.category.code) - categoryIds.indexOf(b[0].subCategory.category.code) || a[0].subCategory.description.localeCompare(b[0].subCategory.description))
-      .map((group: Transactions[]) => {
-        const { subCategory } = group[0]
-        const total = group.reduce((acc, obj) => acc + (obj.netValue !== null ? obj.netValue : obj.value), 0)
+    const data = subCategories
+      .filter((subCategory: SubCategories) => categoryIds.includes(subCategory.category?.code))
+      .sort((a, b) => categoryIds.indexOf(a.category.code) - categoryIds.indexOf(b.category.code) || a.description.localeCompare(b.description))
+      .map((subCategory: SubCategories) => {
+        const total = transactions
+          .filter((trans: Transactions) => trans.subCategory?.id === subCategory.id)
+          .reduce((acc, obj) => acc + (obj.netValue !== null ? obj.netValue : obj.value), 0)
         return [subCategory.category.type.description, subCategory.category.description, subCategory.description, total.toFixed(2)]
       })
 
