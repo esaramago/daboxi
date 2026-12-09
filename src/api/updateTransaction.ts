@@ -7,6 +7,7 @@ import {
   sanitizeTransactionUpdate,
   type AllowedTransactionUpdates,
 } from '@/utils/sanitizeTransaction'
+import { checkTransactionSign } from '@/utils/checkTransactionSign'
 
 export type { AllowedTransactionUpdates }
 
@@ -34,6 +35,17 @@ export default async function updateTransaction(
 
   try {
     const pb = await getPocketBase()
+
+    if (cleanData.value !== undefined || cleanData.subCategory !== undefined) {
+      const current = await pb.collection('transactions').getOne(id.trim())
+      const subCategoryId = 'subCategory' in cleanData ? cleanData.subCategory : current.subCategory
+      const value = cleanData.value ?? current.value
+      const signError = subCategoryId && typeof value === 'number'
+        ? await checkTransactionSign(pb, subCategoryId, value)
+        : null
+      if (signError) return { error: signError, data: null }
+    }
+
     const updated = await pb.collection('transactions').update(id.trim(), cleanData)
     return {
       error: null,

@@ -10,6 +10,7 @@ export interface FetchTransactionsOptions {
   search?: string
   size?: number
   page?: number
+  all?: boolean
 }
 
 export default async function fetchTransactions(options: FetchTransactionsOptions = {}) {
@@ -18,7 +19,7 @@ export default async function fetchTransactions(options: FetchTransactionsOption
   try {
     const pb = await getPocketBase()
 
-    const size = options.size || 50
+    const size = options.all ? 500 : options.size || 50
     const page = options.page || 1
     const filterClauses: string[] = []
     const filterParams: Record<string, string> = {}
@@ -38,11 +39,34 @@ export default async function fetchTransactions(options: FetchTransactionsOption
 
     const filter = filterClauses.length > 0 ? pb.filter(filterClauses.join(' && '), filterParams) : undefined
 
-    const records = await pb.collection('transactions').getList(page, size, {
+    const query = {
       sort: '-date,-id',
       expand: 'subCategory.category.type',
       ...(filter ? { filter } : {}),
-    })
+    }
+
+    if (options.all) {
+      const items = []
+      let currentPage = 1
+      let totalPages = 1
+      do {
+        const records = await pb.collection('transactions').getList(currentPage, size, query)
+        items.push(...records.items)
+        totalPages = records.totalPages
+        currentPage++
+      } while (currentPage <= totalPages)
+
+      return {
+        error: false,
+        data: items.map(r => formatRecord<Transactions>(r)),
+        totalItems: items.length,
+        totalPages: 1,
+        page: 1,
+        perPage: items.length,
+      }
+    }
+
+    const records = await pb.collection('transactions').getList(page, size, query)
 
     return {
       error: false,

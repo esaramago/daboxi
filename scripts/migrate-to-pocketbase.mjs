@@ -1,6 +1,7 @@
 import PocketBase from 'pocketbase'
 import fs from 'fs'
 import path from 'path'
+import crypto from 'crypto'
 
 const PB_URL = process.env.POCKETBASE_URL || 'http://127.0.0.1:8090'
 const PB_ADMIN_EMAIL = process.env.PB_ADMIN_EMAIL || 'admin@daboxi.local'
@@ -271,12 +272,13 @@ async function migrateData() {
         pbUser = await pb.collection('users').getFirstListItem(`email="${u.email}"`)
         console.log(`User already exists: ${u.email} (${pbUser.id})`)
       } catch (notFound) {
-        console.log(`Creating user: ${u.email} (${u.name})...`)
+        const tempPassword = crypto.randomBytes(12).toString('base64url')
+        console.log(`Creating user: ${u.email} (${u.name}) with temporary password: ${tempPassword}`)
         pbUser = await pb.collection('users').create({
           email: u.email,
           emailVisibility: true,
-          password: 'ChangeMe123456!',
-          passwordConfirm: 'ChangeMe123456!',
+          password: tempPassword,
+          passwordConfirm: tempPassword,
           name: u.name,
           enablebanking_bank_name: u.prefs?.enablebanking_bank_name || '',
           enablebanking_country: u.prefs?.enablebanking_country || ''

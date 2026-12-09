@@ -102,7 +102,7 @@ export default async () => {
   }
   const incomeSubCategories: SubCategories[] = subCategories.filter((x: SubCategories) => x.code !== 'undefined' && x.code !== 'refund' && x.category.code !== 'income')
 
-  const { data: transactions, error: transactionsError } = await fetchAllTransactions()
+  const { data: transactions, error: transactionsError } = await fetchAllTransactions({ all: true })
   if (transactionsError) {
     return {
       status: false,
