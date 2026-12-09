@@ -4,6 +4,7 @@ import { getPocketBase, formatRecord } from '@/lib/pocketbase'
 import { requireAuth, getAuthenticatedUserId } from '@/lib/pocketbaseServer'
 
 import { sanitizeTransactionUpdate } from '@/utils/sanitizeTransaction'
+import { checkTransactionSign } from '@/utils/checkTransactionSign'
 
 export default async function submitTransaction(data: any) {
   await requireAuth()
@@ -19,6 +20,11 @@ export default async function submitTransaction(data: any) {
     const payload: Record<string, any> = {
       ...sanitizeTransactionUpdate(data),
       user: userId,
+    }
+
+    if (payload.subCategory && typeof payload.value === 'number') {
+      const signError = await checkTransactionSign(pb, payload.subCategory, payload.value)
+      if (signError) return { error: signError, data: null }
     }
 
     if (enableBankingId) {

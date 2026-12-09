@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation'
 import { isDate } from '@/utils/isDate'
 import submitTransaction from '@/api/submitTransaction'
 import updateTransaction from '@/api/updateTransaction'
+import deleteTransaction from '@/api/deleteTransaction'
 import CardButton from '@/components/CardButton'
 import Value from '@/components/Value'
 import Categories from '@/components/Categories'
@@ -179,10 +180,16 @@ export default function TransactionForm({ initialValues, initialSubCategory, red
 
         if (formFields.refund && selectedRefund) {
           // update expense
-          await updateTransaction(formFields.refund, {
+          const { error: linkError } = await updateTransaction(formFields.refund, {
             refundsIds: newTransaction.$id,
             netValue: Number((_value + selectedRefund.value).toFixed(2))
           })
+
+          if (linkError) {
+            await deleteTransaction(newTransaction.$id)
+            alert(`Não foi possível associar o reembolso: ${linkError}`)
+            return
+          }
         }
 
         router.push(redirectTo)

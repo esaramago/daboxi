@@ -41,7 +41,7 @@ function sanitizeCSVValue(val: any): any {
 export default function Home() {
   
   const exportTransactions = async () => {
-    const { data: transactions, error } = await fetchTransactions()
+    const { data: transactions, error } = await fetchTransactions({ all: true })
     if (error || !transactions) {
       console.error(error)
       return
