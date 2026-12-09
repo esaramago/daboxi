@@ -11,6 +11,8 @@ import fetchCategories from '@/api/fetchCategories'
 import type { Transactions, Categories } from '@/types/pocketbase'
 import dynamic from 'next/dynamic'
 import exportStats from '@/utils/exportStats'
+import Papa from 'papaparse'
+const WaButton = dynamic(() => import('@awesome.me/webawesome/dist/react/button/index.js'), {ssr: false})
 const WaInput = dynamic(() => import('@awesome.me/webawesome/dist/react/input/index.js'), {ssr: false})
 const WaFormatDate = dynamic(() => import('@awesome.me/webawesome/dist/react/format-date/index.js'), {ssr: false})
 const WaCard = dynamic(() => import('@awesome.me/webawesome/dist/react/card/index.js'), {ssr: false})
@@ -129,6 +131,35 @@ function StatsContent() {
       alert(exported.message || 'Não foi possível exportar')
     }
   }
+
+  const handleExportCategoriesCSV = () => {
+    if (!transactions || !categories) return
+
+    const headers = ['Tipo', 'Categoria', 'Sub-categoria', 'Total']
+    const categoryIds = categories.map((category: Categories) => category.code)
+    const groups = Object.groupBy(
+      transactions.filter((trans: Transactions) => categoryIds.includes(trans.subCategory?.category?.code)),
+      (trans: Transactions) => trans.subCategory.id
+    )
+    const data = Object.values(groups)
+      .sort((a, b) => categoryIds.indexOf(a[0].subCategory.category.code) - categoryIds.indexOf(b[0].subCategory.category.code) || a[0].subCategory.description.localeCompare(b[0].subCategory.description))
+      .map((group: Transactions[]) => {
+        const { subCategory } = group[0]
+        const total = group.reduce((acc, obj) => acc + (obj.netValue !== null ? obj.netValue : obj.value), 0)
+        return [subCategory.category.type.description, subCategory.category.description, subCategory.description, total.toFixed(2)]
+      })
+
+    const csv = Papa.unparse({ fields: headers, data })
+    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' })
+    const url = URL.createObjectURL(blob)
+    const a = document.createElement('a')
+    a.href = url
+    a.download = `categorias-${month}.csv`
+    document.body.appendChild(a)
+    a.click()
+    document.body.removeChild(a)
+    URL.revokeObjectURL(url)
+  }
   //#endregion Export
 
   //#region HTML
@@ -158,6 +189,7 @@ function StatsContent() {
               <div className="l-row">
                 <h2 className="l-row__fill">Gastos por categoria<span className="is-hidden-print"> (<WaFormatDate date={date || new Date} month="long" />)</span></h2>
                 <div>
+                  <WaButton variant="neutral" appearance="outlined" className="is-hidden-print" onClick={handleExportCategoriesCSV}>Exportar CSV</WaButton>
                 </div>
               </div>
               {
