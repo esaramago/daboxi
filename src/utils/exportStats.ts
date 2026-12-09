@@ -76,7 +76,7 @@ const createTransactionsData = (transactions: Transactions[]) => {
 
       if (cell) {
         if (type === 'number') {
-          cell = cell.toString()
+          cell = Math.abs(cell).toString()
           cell = cell.replace('.', ',')
         } else if (type === 'text') {
           cell = cell.trim()
