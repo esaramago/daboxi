@@ -22,7 +22,7 @@ const createDataStructure = (transactions: Transactions[], subCategories: SubCat
 
     const row = [
       month,
-      transactions.reduce((a, b) => a + (b.netValue !== null ? b.netValue : b.value), 0) * -1
+      Math.abs(transactions.reduce((a, b) => a + (b.netValue !== null ? b.netValue : b.value), 0))
     ]
 
     subCategories.forEach(subCategory => {
@@ -30,7 +30,7 @@ const createDataStructure = (transactions: Transactions[], subCategories: SubCat
 
       let totalByCategory = 0
       if (transactions) {
-        totalByCategory = transactions.reduce((a, b) => a + (b.netValue !== null ? b.netValue : b.value), 0) * -1
+        totalByCategory = Math.abs(transactions.reduce((a, b) => a + (b.netValue !== null ? b.netValue : b.value), 0))
       }
 
       row.push(totalByCategory.toString().replace('.', ','))
