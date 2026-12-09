@@ -12,12 +12,11 @@ export default async function fetchSubCategoriesByCategory(categoryId: string) {
     const records = await pb.collection('subcategories').getFullList({
       expand: 'category.type',
       filter: pb.filter('category.code = {:categoryId}', { categoryId: categoryId || '' }),
-      sort: 'description',
     })
 
     return {
       error: false,
-      data: records.map(r => formatRecord<SubCategories>(r)),
+      data: records.map(r => formatRecord<SubCategories>(r)).sort((a, b) => a.description.localeCompare(b.description, 'pt')),
     }
   } catch (error: any) {
     return {
