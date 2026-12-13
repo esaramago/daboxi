@@ -25,7 +25,7 @@ export default function RootLayout({
         <meta name="viewport" content="width=device-width, initial-scale=1.0, minimum-scale=1.0, maximum-scale=5.0" />
         <link rel="manifest" href="/manifest.json" />
         <title>Daboxi</title>
-        <Script defer src="https://analytics.emanuelsaramago.com/script.js" data-website-id="3bb64fca-1327-48ed-81bb-c809ea244b10"></Script>
+        <Script defer src="https://analytics.emanuelsaramago.casa/script.js" data-website-id="3bb64fca-1327-48ed-81bb-c809ea244b10"></Script>
       </head>
       <body className={`${montserrat.className} environment-${environment}`}>
         <Suspense fallback={null}>
