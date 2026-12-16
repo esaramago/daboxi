@@ -2,7 +2,7 @@
 FROM node:22-alpine AS base
 ENV PNPM_HOME="/pnpm"
 ENV PATH="$PNPM_HOME:$PATH"
-RUN npm install -g pnpm@11.25.0
+RUN npm install -g pnpm@12.28.0
 
 # Stage 2: Dependencies
 FROM base AS deps
@@ -43,7 +43,13 @@ RUN pnpm run build
 
 # Stage 4: Runner
 FROM node:22-alpine AS runner
-RUN apk add --no-cache libc6-compat
+RUN apk upgrade --no-cache && \
+    apk add --no-cache libc6-compat && \
+    rm -rf /usr/local/lib/node_modules/npm \
+           /usr/local/lib/node_modules/corepack \
+           /usr/local/bin/npm \
+           /usr/local/bin/npx \
+           /usr/local/bin/corepack
 WORKDIR /app
 
 ENV NODE_ENV=production
