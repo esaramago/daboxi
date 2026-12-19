@@ -1,18 +1,18 @@
 FROM alpine:3.23
 
-ARG PB_VERSION=0.43.1
+ARG PB_VERSION=0.43.3
 
 RUN apk upgrade --no-cache && \
     apk add --no-cache \
     ca-certificates \
-    unzip \
-    wget \
     tzdata
 
-RUN wget https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip \
+RUN apk add --no-cache --virtual .build-deps unzip wget \
+    && wget https://ganigeorgiev.com/meta/pocketbase/pocketbase/download/v${PB_VERSION}/pocketbase_${PB_VERSION}_linux_amd64.zip \
     && unzip pocketbase_${PB_VERSION}_linux_amd64.zip -d /pb/ \
     && rm pocketbase_${PB_VERSION}_linux_amd64.zip \
-    && chmod +x /pb/pocketbase
+    && chmod +x /pb/pocketbase \
+    && apk del .build-deps
 
 WORKDIR /pb
 
@@ -24,5 +24,3 @@ EXPOSE 8090
 VOLUME /pb_data
 
 CMD ["/pb/pocketbase", "serve", "--http=0.0.0.0:8090", "--dir=/pb_data", "--migrationsDir=/pb/pb_migrations"]
-
-
