@@ -89,6 +89,7 @@ export default function Home() {
       'icon',
       'category',
       'budget',
+      'enabled',
     ]
 
     const data = subCategories.map((subCategory: any) => [
@@ -98,6 +99,7 @@ export default function Home() {
       sanitizeCSVValue(subCategory.icon),
       sanitizeCSVValue(subCategory.category?.$id || subCategory.category),
       sanitizeCSVValue(subCategory.budget),
+      sanitizeCSVValue(subCategory.enabled),
     ])
 
     const csv = Papa.unparse({ fields: headers, data })

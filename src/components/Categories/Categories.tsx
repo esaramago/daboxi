@@ -35,7 +35,7 @@ export default function Categories(props: Props) {
   }, [props.open, props.transactionValue])
 
   const getSubCategories = async (categoryCode: string) => {
-    const { data, error } = await fetchSubCategoriesByCategory(categoryCode)
+    const { data, error } = await fetchSubCategoriesByCategory(categoryCode, { onlyEnabled: true })
     if (error) {
       console.error(error)
       return null
