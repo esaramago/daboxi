@@ -37,6 +37,7 @@ export type SubCategories = BaseModel & {
   icon: string;
   category: Categories;
   budget: number | null;
+  enabled?: boolean;
 }
 
 export type Transactions = BaseModel & {
